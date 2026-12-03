@@ -4,6 +4,9 @@ Common data structures and config
 from datetime import datetime, timedelta
 from typing import Any, Optional
 
+_default_name = 'Anonymous Location'
+_default_coordinates = '(0.0,0.0,0.0)'
+_default_description = ''
 _default_environment_factors: dict[str, str] = {
     "terrain": "DEFAULT",
     "weather": "DEFAULT"
@@ -60,8 +63,8 @@ class Location:
     def from_json(cls,
                   json: Any) -> "Location":
         """Create a Location object from a generic object parsed from JSON."""
-        name = json['name'] if 'name' in json else 'Anonymous Location'
-        coordinates = json['coordinates'] if 'coordinates' in json else '(0.0,0.0,0.0)'
-        description = json['description'] if 'description' in json else ''
+        name = json['name'] if 'name' in json else _default_name
+        coordinates = json['coordinates'] if 'coordinates' in json else _default_coordinates
+        description = json['description'] if 'description' in json else _default_description
         return cls(name, coordinates, description)
 

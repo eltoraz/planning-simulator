@@ -24,3 +24,10 @@ To run tests:
 ```shell
 pytest
 ```
+
+Test coverage statistics (displays summary on the command line and generates a detailed HTML report):
+```shell
+coverage run -m pytest
+coverage report -m
+coverage html
+```
