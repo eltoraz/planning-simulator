@@ -367,14 +367,14 @@ class Simulator:
         unit = entity_hierarchy
         context = create_context(
             unit.entity_name,
-            config.start_datetime,
+            self.config.start_datetime,
             end_time=end_time,
             unit_id=unit.unit_id)
         operation = Operation(
-            config.operation_type,
-            config.operation_name,
-            config.operation_description,
-            config.operation_id,
+            self.config.operation_type,
+            self.config.operation_name,
+            self.config.operation_description,
+            self.config.operation_id,
             context)
         for mission in missions:
             mission.set_parent_id(operation.get_id())

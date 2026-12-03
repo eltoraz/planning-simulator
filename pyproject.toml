@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "simulator"
+version = "0.1"
+authors = [
+  { name="William Jameson", email="williamjameson@outlook.com" },
+]
+readme = "README.md"
+requires-python = ">=3.13"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+license = "MIT"
+license-files = ["LICEN[CS]E*"]
+dependencies = [
+    "haversine>=2.9.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/eltoraz/planning-simulator"
+Issues = "https://github.com/eltoraz/planning-simulator/issues"
+
+[dependency-groups]
+dev = ["pytest", "coverage"]

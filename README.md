@@ -12,10 +12,15 @@ Setup a venv and install dependencies before first use:
 ```shell
 python3 -m venv .venv/
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -e . --group dev
 ```
 
 In subsequent sessions, re-activating the venv is sufficient:
 ```shell
 source .venv/bin/activate
+```
+
+To run tests:
+```shell
+pytest
 ```
