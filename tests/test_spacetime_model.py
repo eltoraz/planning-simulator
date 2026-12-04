@@ -1,6 +1,6 @@
 import json
 
-from simulator.spacetime_model import Location, _default_name, _default_coordinates, _default_description
+from simulator.spacetime_model import Location, DEFAULT_NAME, DEFAULT_COORDINATES, DEFAULT_DESCRIPTION
 
 _name = 'New York, New York'
 _lat = 40.7126
@@ -71,6 +71,9 @@ def test_from_json_no_fields():
     parsed_json = json.loads(json_str)
     parsed_location = Location.from_json(parsed_json)
 
-    assert _default_name == parsed_location.name
-    assert _default_coordinates == parsed_location.str_tuple()
-    assert _default_description == parsed_location.description
+    assert DEFAULT_NAME == parsed_location.name
+    assert DEFAULT_COORDINATES == parsed_location.str_tuple()
+    assert DEFAULT_DESCRIPTION == parsed_location.description
+
+
+

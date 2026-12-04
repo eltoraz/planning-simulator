@@ -2,15 +2,11 @@
 Common data structures and config
 """
 from datetime import datetime, timedelta
-from typing import Any, Optional
+from typing import Any, Final, Optional
 
-_default_name = 'Anonymous Location'
-_default_coordinates = '(0.0,0.0,0.0)'
-_default_description = ''
-_default_environment_factors: dict[str, str] = {
-    "terrain": "DEFAULT",
-    "weather": "DEFAULT"
-}
+DEFAULT_NAME: Final = 'Anonymous Location'
+DEFAULT_COORDINATES: Final = '(0.0,0.0,0.0)'
+DEFAULT_DESCRIPTION: Final = ''
 
 def _format_position(lat: float,
                      lon: float,
@@ -63,8 +59,8 @@ class Location:
     def from_json(cls,
                   json: Any) -> "Location":
         """Create a Location object from a generic object parsed from JSON."""
-        name = json['name'] if 'name' in json else _default_name
-        coordinates = json['coordinates'] if 'coordinates' in json else _default_coordinates
-        description = json['description'] if 'description' in json else _default_description
+        name = json['name'] if 'name' in json else DEFAULT_NAME
+        coordinates = json['coordinates'] if 'coordinates' in json else DEFAULT_COORDINATES
+        description = json['description'] if 'description' in json else DEFAULT_DESCRIPTION
         return cls(name, coordinates, description)
 
