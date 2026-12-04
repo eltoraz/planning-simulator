@@ -1,7 +1,16 @@
 import math
+import pytest
 from datetime import datetime, timedelta, timezone
 
 from simulator.config import PlanSettings, DEFAULT_OUTPUT_FILE, DEFAULT_OPERATION_NAME, DEFAULT_START_OFFSET, DEFAULT_ENVIRONMENT_FACTORS
+
+@pytest.fixture
+def first_id() -> int:
+    return 10
+
+@pytest.fixture
+def start_time() -> datetime:
+    return datetime(2026, 10, 2)
 
 def test_defaults():
     settings = PlanSettings()
@@ -23,12 +32,10 @@ def test_invalid_options():
     settings = PlanSettings(output_file='')
     assert DEFAULT_OUTPUT_FILE == settings.output_file
 
-def test_custom():
+def test_custom(first_id, start_time: datetime):
     output_file = 'output/test_plan_{}.json'
     operation_name = 'Test Operation'
-    operation_id = 10
     description = 'Test Operation Description'
-    start = datetime(2026, 10, 2)
     scoot_distance = 2.0
     scoot_heading = 90.0
     environment_factors = {
@@ -38,10 +45,10 @@ def test_custom():
     settings = PlanSettings(
         output_file=output_file,
         operation_name=operation_name,
-        operation_id=operation_id,
+        operation_id=first_id,
         auto_number_id=True,
         operation_description=description,
-        start_datetime=start.isoformat(),
+        start_datetime=start_time.isoformat(),
         scoot_distance=scoot_distance,
         scoot_heading=scoot_heading,
         environment_factors=environment_factors
@@ -49,23 +56,27 @@ def test_custom():
 
     assert output_file == settings.output_file
     assert operation_name == settings.operation_name
-    assert operation_id == settings.operation_id
+    assert first_id == settings.operation_id
     assert settings.auto_number_id
     assert description == settings.operation_description
-    assert start == settings.start_datetime
+    assert start_time == settings.start_datetime
     assert scoot_distance == settings.scoot_distance
     assert math.radians(scoot_heading) == settings.scoot_heading
-    assert environment_factors == settings.get_environment_factors(start)
+    assert environment_factors == settings.get_environment_factors(start_time)
 
-def test_auto_number():
-    first_id = 1
+def test_auto_number(first_id):
     settings = PlanSettings(operation_id=first_id, auto_number_id=True)
     # first id is reserved for top-level plan element
     assert settings.next_id() == first_id + 1
     assert settings.next_id() == first_id + 2
 
-def test_time_series_environment_factors():
-    start_time = datetime(2026, 10, 2)
+def test_auto_number_disabled(first_id):
+    settings = PlanSettings(operation_id=first_id, auto_number_id=False)
+    with pytest.raises(RuntimeError) as excinfo:
+        settings.next_id()
+    assert 'not enabled' in str(excinfo.value)
+
+def test_time_series_environment_factors(start_time: datetime):
     next_time = start_time + timedelta(hours=6)
     plains = {
         'terrain': 'PLAINS',
@@ -73,7 +84,7 @@ def test_time_series_environment_factors():
     }
     mountain = {
         'terrain': 'MOUNTAIN',
-        'weather': ''
+        'weather': 'WIND'
     }
     environment_factors = {
         start_time.isoformat(): plains,
@@ -84,7 +95,13 @@ def test_time_series_environment_factors():
         time_series_environment_factors=environment_factors
     )
 
+    # cases:
+    # - before start should return empty dict
+    # - defined entries should return their assigned dict
+    # - timestamps between entries should return the dict immediately prior
+    # - timestamps after the end should return the last dict
     assert {} == settings.get_environment_factors(start_time - timedelta(hours=6))
     assert plains == settings.get_environment_factors(start_time)
+    assert plains == settings.get_environment_factors(start_time + timedelta(hours=3))
     assert mountain == settings.get_environment_factors(next_time)
     assert mountain == settings.get_environment_factors(next_time + timedelta(hours=6))
